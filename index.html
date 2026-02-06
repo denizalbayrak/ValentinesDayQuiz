@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine’s Date Quiz 💘</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* PASTEL PINK THEME */
+      --bg: #f6c1d1;        /* matte pastel pink */
+      --card: #ffd6e5;      /* main card pink */
+      --panel: #ffe3ee;     /* inner panel pink */
+      --soft: #ffeaf2;      /* option bg */
+      --accent: #ff7fb0;    /* buttons/keys */
+      --accent2:#ff9fc7;    /* alt accent */
+      --ink: #1f1f1f;       /* black outline */
+      --text: #2b1b1b;      /* main text */
+      --muted: rgba(43,27,27,0.70);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 24px 14px;
+      position:relative;
+    }
+
+    /* floating hearts (subtle) */
+    .hearts{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .heart{
+      position:absolute;
+      width:18px;
+      height:18px;
+      opacity:0.18;
+      animation: floatUp linear infinite;
+      filter: saturate(1.1);
+    }
+    .heart::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: var(--accent);
+      transform: rotate(45deg);
+      border-radius: 4px;
+    }
+    .heart::after{
+      content:"";
+      position:absolute;
+      width:18px;height:18px;
+      background: var(--accent);
+      border-radius:50%;
+      top:-9px; left:0;
+      box-shadow: 18px 9px 0 0 var(--accent);
+    }
+    @keyframes floatUp{
+      0%{ transform: translateY(110%) translateX(0) scale(1); }
+      100%{ transform: translateY(-140%) translateX(20px) scale(1.1); }
+    }
+
+    /* OUTLINE STICKER LOOK */
+    .card,
+    .panel,
+    .opt,
+    .btn,
+    .resultBox,
+    .badge,
+    .pill,
+    .progress{
+      border: 2px solid var(--ink);
+      box-shadow: none;
+    }
+
+    .card{
+      width: min(920px, 100%);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .panel{
+      border-radius: calc(var(--radius) - 8px);
+      background: var(--panel);
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.35);
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .badge .dot{
+      width:10px;height:10px;border-radius:99px;
+      background: var(--accent);
+      border:2px solid var(--ink);
+    }
+
+    h1{
+      margin: 10px 0 8px;
+      font-size: clamp(22px, 3.2vw, 34px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      text-align:center;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.10);
+    }
+    .sub{
+      margin:0 0 16px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14.5px;
+      text-align:center;
+    }
+
+    .pillRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin: 12px 0 14px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      font-size: 12px;
+      color: rgba(43,27,27,0.82);
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.35);
+      white-space:nowrap;
+    }
+
+    .progress{
+      flex: 1 1 auto;
+      min-width: 180px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.35);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: var(--accent);
+      transition: width .35s ease;
+    }
+
+    .q{
+      font-weight: 800;
+      font-size: 16px;
+      margin: 10px 0 12px;
+      text-align:left;
+    }
+
+    .options{
+      display:grid;
+      gap: 10px;
+    }
+    .opt{
+      width:100%;
+      text-align:left;
+      cursor:pointer;
+      border-radius: 18px;
+      padding: 12px 12px;
+      background: var(--soft);
+      display:flex;
+      align-items:flex-start;
+      gap: 10px;
+      transition: transform .09s ease;
+    }
+    .opt:active{ transform: translateY(1px) scale(.995); }
+
+    .opt .key{
+      width:34px;height:34px;border-radius: 14px;
+      display:grid;place-items:center;
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--accent);
+      border:2px solid var(--ink);
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+    .opt .label{
+      font-weight: 600;
+      color: rgba(43,27,27,0.92);
+      line-height: 1.35;
+    }
+
+    .btn{
+      width:100%;
+      cursor:pointer;
+      margin-top: 10px;
+      padding: 14px 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--accent2);
+      transition: transform .1s ease;
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+
+    .hidden{ display:none !important; }
+
+    .resultBox{
+      max-width: 560px;
+      margin: 0 auto;
+      text-align:center;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.35);
+    }
+    .resultTitle{
+      font-weight: 900;
+      font-size: 22px;
+      margin: 8px 0 8px;
+      letter-spacing:-0.02em;
+    }
+    .resultText{
+      color: rgba(43,27,27,0.82);
+      line-height: 1.55;
+      font-size: 14.5px;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .mini{
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(43,27,27,0.65);
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="hearts" aria-hidden="true" id="hearts"></div>
+
+    <div class="card">
+      <section class="panel">
+
+        <!-- WELCOME -->
+        <div id="welcomeScreen">
+          <div class="badge" style="justify-content:center; margin: 0 auto;">
+            <span class="dot"></span> 💘 Valentine’s Date Quiz
+          </div>
+          <h1>Bu Sevgililer Gününde Ne Yapalım? 💜</h1>
+          <p class="sub">
+            6 soruluk mini bir quiz. Seçimlerine göre Sevgililer Günü date’imiz otomatik seçilecek 😌
+          </p>
+          <button class="btn" id="startBtn">Hadi Başlayalım 💖</button>
+          <div class="mini"></div>
+        </div>
+
+        <!-- QUIZ -->
+        <div id="quizScreen" class="hidden">
+          <div class="pillRow">
+            <div class="pill" id="stepPill">Soru 1 / 6</div>
+            <div class="progress" aria-label="İlerleme">
+              <div class="bar" id="progressBar"></div>
+            </div>
+            <div class="pill" id="pickedPill">Seçim: —</div>
+          </div>
+
+          <div class="q" id="questionText"></div>
+          <div class="options" id="options"></div>
+
+          <div class="mini"></div>
+        </div>
+
+        <!-- RESULT -->
+        <div id="resultScreen" class="hidden">
+          <div class="resultBox">
+            <div class="badge" style="justify-content:center; margin: 0 auto;">
+              <span class="dot"></span> 🎁 Sonuç
+            </div>
+            <div class="resultTitle" id="resultTitle"></div>
+            <p class="resultText" id="resultText"></p>
+          </div>
+
+          <button class="btn" id="restartBtn" style="margin-top:14px;">Tekrar Oyna 🔁</button>
+          <div class="mini">💌</div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /******************************************************
+     * SORULAR — SENİN METNİN (DEĞİŞMEDİ) ✅
+     ******************************************************/
+    const QUESTIONS = [
+      {
+        question: "Sence ilişkimiz ne renk?",
+        options: [
+          { letter: "A", text: "Altın Sarısı (Işıltılı ve değerli)" },
+          { letter: "B", text: "Sıcak Turuncu (Samimi ve ev gibi)" },
+          { letter: "C", text: "Pastel Pembe (Romantik ve masalsı)" },
+          { letter: "D", text: "Elektrik Mavisi (Heyecanlı ve dinamik)" },
+          { letter: "E", text: "Toprak Tonları (Doğal ve köklü)" }
+        ]
+      },
+      {
+        question: "Sana göre ben en çok nasıl sevilmeyi seviyorum?",
+        options: [
+          { letter: "A", text: "Hayranlıkla ve el üstünde tutularak" },
+          { letter: "B", text: "Sessiz, huzurlu ve yan yana durarak" },
+          { letter: "C", text: "Derinden, kararlı ve eski usul mektuplar gibi" },
+          { letter: "D", text: "Coşkuyla, eğlenerek ve her an bir macera gibi" },
+          { letter: "E", text: "Emek verilerek, ilmek ilmek işlenerek" }
+        ]
+      },
+      {
+        question: "Eğer bir şiir olsaydık, hangi duygu satırlarımızdan taşardı?",
+        options: [
+          { letter: "A", text: "Tutku ve Zarafet" },
+          { letter: "B", text: "Güven ve Aidiyet" },
+          { letter: "C", text: "Özlem ve Derinlik" },
+          { letter: "D", text: "Neşe ve Hayranlık" },
+          { letter: "E", text: "Sabır ve Uyum" }
+        ]
+      },
+      {
+        question: "Bana ilk görüşte mi aşık oldun?",
+        options: [
+          { letter: "A", text: "Kesinlikle Evet" },
+          { letter: "B", text: "Belki de?" },
+          { letter: "C", text: "Zamanla, tanıyarak" },
+          { letter: "D", text: "Öyle diyemem, daha derindi" },
+          { letter: "E", text: "Sonradan çarpıldım!" }
+        ]
+      },
+      {
+        question: "Şu an fonda hangi şarkı çalmalı?",
+        options: [
+          { letter: "A", text: "Tarkan – Şımarık ✨" },
+          { letter: "B", text: "Can Ozan – Toprak Yağmura 🎸" },
+          { letter: "C", text: "Sezen Aksu – Seni Yerler 🌸" },
+          { letter: "D", text: "ate – Diğer Yarım 🤝" },
+          { letter: "E", text: "Dolu Kadehi Ters Tut – Dilerim ki 🤍" }
+        ]
+      },
+      {
+        question: "Sence aşk seni daha çok neye dönüştürür?",
+        options: [
+          { letter: "A", text: "Daha olgun biri" },
+          { letter: "B", text: "Daha sakin biri" },
+          { letter: "C", text: "Daha cesur biri" },
+          { letter: "D", text: "Daha sorgulayıcı biri" },
+          { letter: "E", text: "Daha açık biri" }
+        ]
+      }
+    ];
+
+    /******************************************************
+     * VIBE → DATE EŞLEŞMESİ (GÜNCEL) ✅
+     ******************************************************/
+    const RESULTS = {
+      A: {
+        title: "🍽️ Dışarda Yemek Date",
+        text:
+`Şık giyin.
+Güzel bir restoranda romantik bir akşam yemeği 💖
+Tatlıyı birlikte seçiyoruz 😌`
+      },
+      B: {
+        title: "🍕 Evde Pizza Gecesi",
+        text:
+`Pijamalar serbest.
+Pizza + mum + biz 🥰
+En cozy Sevgililer Günü planı.`
+      },
+      C: {
+        title: "🎬 Film Gecesi",
+        text:
+`Battaniye + atıştırmalık hazır.
+Film Önerisi: About Time 🎥💞
+Kapanış: “bir bölüm daha” bahanesi 😌`
+      },
+      D: {
+        title: "🎮 Oyun Gecesi",
+        text:
+`Controller sende.
+Oyun Önerisi: Split Fiction 🎮
+Kaybeden tatlı ısmarlar 😏`
+      },
+      E: {
+        title: "🎨 Aktivite Date",
+        text:
+`Birlikte bir şey üretiyoruz.
+Seramik / tablo / puzzle / lego günü 🧡
+Ortaya “anı” çıkıyor; en iyi hediye bu.`
+      }
+    };
+
+    /******************************************************
+     * STATE
+     ******************************************************/
+    let currentIndex = 0;
+    let answers = []; // A–E seçimlerini burada tutuyoruz
+
+    /******************************************************
+     * DOM
+     ******************************************************/
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const stepPill = document.getElementById("stepPill");
+    const progressBar = document.getElementById("progressBar");
+    const pickedPill = document.getElementById("pickedPill");
+
+    const questionText = document.getElementById("questionText");
+    const optionsWrap = document.getElementById("options");
+
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+
+    /******************************************************
+     * HEARTS BACKGROUND
+     ******************************************************/
+    function spawnHearts(){
+      const container = document.getElementById("hearts");
+      container.innerHTML = "";
+      const count = 14;
+      for (let i=0;i<count;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.style.left = Math.random()*100 + "%";
+        h.style.animationDuration = (8 + Math.random()*8) + "s";
+        h.style.animationDelay = (-Math.random()*8) + "s";
+        h.style.transform = `translateY(${100 + Math.random()*40}%) scale(${0.8 + Math.random()*0.6})`;
+        container.appendChild(h);
+      }
+    }
+    spawnHearts();
+
+    /******************************************************
+     * QUIZ FUNCTIONS
+     ******************************************************/
+    function startQuiz(){
+      answers = [];
+      currentIndex = 0;
+      pickedPill.textContent = "Seçim: —";
+      welcomeScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+      updateProgress();
+    }
+
+    function renderQuestion(){
+      const q = QUESTIONS[currentIndex];
+      stepPill.textContent = `Soru ${currentIndex + 1} / ${QUESTIONS.length}`;
+      questionText.textContent = q.question;
+
+      optionsWrap.innerHTML = "";
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.type = "button";
+        btn.innerHTML = `
+          <div class="key">${opt.letter}</div>
+          <div class="label">${opt.text}</div>
+        `;
+        btn.addEventListener("click", () => selectAnswer(opt.letter));
+        optionsWrap.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(letter){
+      answers.push(letter);
+      pickedPill.textContent = `Seçim: ${letter}`;
+
+      if (currentIndex < QUESTIONS.length - 1){
+        currentIndex++;
+        renderQuestion();
+        updateProgress();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function updateProgress(){
+      const pct = Math.round(((currentIndex) / (QUESTIONS.length - 1)) * 100);
+      progressBar.style.width = `${isFinite(pct) ? pct : 0}%`;
+    }
+
+    function getMostFrequentAnswer(){
+      const counts = { A:0, B:0, C:0, D:0, E:0 };
+      answers.forEach(l => counts[l]++);
+
+      // En yüksek
+      let max = -1;
+      let bestLetters = [];
+      for (const k in counts){
+        if (counts[k] > max){
+          max = counts[k];
+          bestLetters = [k];
+        } else if (counts[k] === max){
+          bestLetters.push(k);
+        }
+      }
+
+      if (bestLetters.length === 1) return bestLetters[0];
+
+      // Eşitlik varsa son cevabı tercih et
+      const last = answers[answers.length - 1];
+      if (bestLetters.includes(last)) return last;
+
+      // Yoksa random
+      return bestLetters[Math.floor(Math.random() * bestLetters.length)];
+    }
+
+    function finishQuiz(){
+      const winner = getMostFrequentAnswer();
+      const res = RESULTS[winner];
+
+      resultTitle.textContent = res.title;
+      resultText.textContent = res.text;
+
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      progressBar.style.width = "100%";
+    }
+
+    /******************************************************
+     * EVENTS
+     ******************************************************/
+    startBtn.addEventListener("click", startQuiz);
+    restartBtn.addEventListener("click", () => {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      welcomeScreen.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
